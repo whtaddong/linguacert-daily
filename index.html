@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="LinguaCert" />
+  <title>LinguaCert Daily — OPIc · JLPT · HSK</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-badge">LC</div>
+        <div>
+          <h1 class="brand-title">LinguaCert Daily</h1>
+          <p class="brand-sub" id="header-subtitle">OPIc IM2 · JLPT N5 · HSK 1~2급</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="btn-install-pwa" title="홈 화면에 앱 설치" hidden>📲</button>
+        <button class="icon-btn" id="btn-theme-toggle" title="테마 전환" aria-label="테마 전환">🌙</button>
+      </div>
+    </header>
+
+    <!-- Language Filter Bar -->
+    <nav class="lang-bar" aria-label="언어 필터">
+      <button class="lang-pill active" data-lang="all">전체</button>
+      <button class="lang-pill" data-lang="opic">🇺🇸 OPIc IM2</button>
+      <button class="lang-pill" data-lang="jlpt">🇯🇵 JLPT N5</button>
+      <button class="lang-pill" data-lang="hsk">🇨🇳 HSK 1~2급</button>
+    </nav>
+
+    <!-- Main Scrollable Viewport -->
+    <main class="main-content">
+      <!-- TAB 1: HOME DASHBOARD -->
+      <section class="view active" id="view-home" aria-label="오늘의 학습">
+        <div class="hero-card">
+          <div class="hero-top">
+            <div>
+              <span class="badge-soft" id="reminder-pill">⏰ 매일 오후 9:00 알림</span>
+              <h2 class="hero-title" id="hero-greeting">오늘의 15분 집중 학습</h2>
+              <p class="hero-desc">간격 반복(SM-2)과 능동 회상으로 기억 유지율을 극대화하세요.</p>
+            </div>
+            <div class="streak-box">
+              <span class="streak-fire">🔥</span>
+              <strong id="stat-streak">0</strong>
+              <small>연속일</small>
+            </div>
+          </div>
+
+          <div class="goal-wrap">
+            <div class="goal-row">
+              <span>오늘 학습 목표</span>
+              <strong id="stat-today-progress">0 / 15 카드</strong>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="today-progress-bar" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="hero-cta-row">
+            <button class="btn btn-primary btn-full" id="btn-start-srs">
+              🧠 복습 시작 (<span id="stat-due-count">0</span>장 대기)
+            </button>
+          </div>
+        </div>
+
+        <!-- 15-Min Focus Timer -->
+        <div class="card">
+          <div class="card-header">
+            <h3>⏱️ 15분 마이크로 러닝 타이머</h3>
+            <span class="chip" id="timer-status">준비됨</span>
+          </div>
+          <div class="timer-display" id="timer-display">15:00</div>
+          <div class="timer-presets">
+            <button class="chip-btn active" data-minutes="15">15분 집중</button>
+            <button class="chip-btn" data-minutes="10">10분 복습</button>
+            <button class="chip-btn" data-minutes="5">5분 자투리</button>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="btn-timer-toggle">시작</button>
+            <button class="btn btn-secondary" id="btn-timer-reset">초기화</button>
+          </div>
+        </div>
+
+        <!-- 7-Day Activity & Stats -->
+        <div class="card">
+          <div class="card-header">
+            <h3>📊 주간 학습 기록</h3>
+            <span class="muted" id="stat-total-mastered">마스터 0장</span>
+          </div>
+          <div class="heatmap-row" id="weekly-heatmap"></div>
+          <div class="mini-stats">
+            <div class="mini-stat">
+              <strong id="stat-opic-due">0</strong>
+              <span>🇺🇸 OPIc 대기</span>
+            </div>
+            <div class="mini-stat">
+              <strong id="stat-jlpt-due">0</strong>
+              <span>🇯🇵 JLPT 대기</span>
+            </div>
+            <div class="mini-stat">
+              <strong id="stat-hsk-due">0</strong>
+              <span>🇨🇳 HSK 대기</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="quick-grid">
+          <button class="quick-tile" data-goto="practice" data-practice="opic">
+            <span class="quick-icon">🎙️</span>
+            <strong>OPIc 스피킹 랩</strong>
+            <small>1분 타이머 · 녹음 피드백</small>
+          </button>
+          <button class="quick-tile" data-goto="practice" data-practice="quiz">
+            <span class="quick-icon">⚡</span>
+            <strong>JLPT · HSK 퀴즈</strong>
+            <small>4지선다 · 음성 듣기</small>
+          </button>
+          <button class="quick-tile" data-goto="library">
+            <span class="quick-icon">📚</span>
+            <strong>공식 무료 자료실</strong>
+            <small>PDF · 모의고사 · 유튜브</small>
+          </button>
+          <button class="quick-tile" data-goto="settings">
+            <span class="quick-icon">🔔</span>
+            <strong>매일 9시 알림</strong>
+            <small>PWA 알림 · 캘린더(.ics)</small>
+          </button>
+        </div>
+      </section>
+
+      <!-- TAB 2: SM-2 SPACED REPETITION FLASHCARDS -->
+      <section class="view" id="view-srs" aria-label="간격 반복 복습">
+        <div class="section-head">
+          <div>
+            <h2>🧠 SM-2 간격 반복 카드</h2>
+            <p class="muted" id="srs-queue-info">복습할 카드를 불러오는 중...</p>
+          </div>
+          <button class="chip-btn" id="btn-srs-cram">전체 복습 모드</button>
+        </div>
+
+        <div id="srs-stage" class="srs-stage">
+          <!-- Flashcard rendered dynamically -->
+        </div>
+
+        <div id="srs-empty" class="empty-card" hidden>
+          <div class="empty-emoji">🎉</div>
+          <h3>오늘 복습할 카드를 모두 완료했습니다!</h3>
+          <p class="muted">간격 반복 알고리즘이 망각 곡선에 맞춰 다음 복습 일정을 자동 예약했습니다.</p>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="btn-empty-cram">추가 복습하기</button>
+            <button class="btn btn-secondary" data-goto="practice">실전 연습 가기</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: ACTIVE PRACTICE LAB (OPIc Speaking + JLPT/HSK Quiz) -->
+      <section class="view" id="view-practice" aria-label="실전 연습">
+        <div class="segment-control">
+          <button class="segment-btn active" data-subtab="opic">🎙️ OPIc 스피킹</button>
+          <button class="segment-btn" data-subtab="quiz">⚡ JLPT · HSK 퀴즈</button>
+        </div>
+
+        <!-- OPIc Speaking Sub-view -->
+        <div id="subtab-opic" class="subtab active">
+          <div class="card">
+            <div class="card-header">
+              <span class="badge-lang opic" id="opic-topic-tag">주제</span>
+              <button class="chip-btn" id="btn-opic-next">다른 문제 🔀</button>
+            </div>
+            <h3 class="opic-question" id="opic-question-text"></h3>
+            <p class="muted" id="opic-question-ko"></p>
+            <div class="btn-row compact">
+              <button class="btn btn-secondary btn-sm" id="btn-opic-listen">🔊 Ava 질문 듣기</button>
+              <button class="btn btn-secondary btn-sm" id="btn-opic-hint-toggle">💡 만능 뼈대 & 필러 보기</button>
+            </div>
+            <div class="hint-box" id="opic-hint-box" hidden></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>🎙️ 1분 실전 녹음 & 셀프 피드백</h3>
+              <span class="chip" id="opic-timer">00:00 / 01:00</span>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary" id="btn-record-toggle">● 녹음 시작</button>
+              <button class="btn btn-secondary" id="btn-opic-timer-reset">타이머 리셋</button>
+            </div>
+            <p class="muted small-note" id="record-status">마이크 권한이 없어도 1분 타이머로 소리 내어 연습할 수 있습니다.</p>
+            <audio id="record-playback" controls hidden class="audio-player"></audio>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>✅ IM2 합격 셀프 체크리스트</h3>
+              <span class="muted" id="opic-check-score">0 / 5</span>
+            </div>
+            <div class="checklist" id="opic-checklist"></div>
+          </div>
+        </div>
+
+        <!-- JLPT / HSK Quiz Sub-view -->
+        <div id="subtab-quiz" class="subtab">
+          <div class="card">
+            <div class="card-header">
+              <span class="badge-lang" id="quiz-lang-badge">JLPT N5</span>
+              <span class="muted" id="quiz-score-label">점수 0 / 0</span>
+            </div>
+            <div class="quiz-prompt-row">
+              <h3 class="quiz-question" id="quiz-question-text"></h3>
+              <button class="icon-btn" id="btn-quiz-speak" title="발음 듣기">🔊</button>
+            </div>
+            <p class="muted" id="quiz-sub-text"></p>
+            <div class="quiz-options" id="quiz-options"></div>
+            <div class="quiz-feedback" id="quiz-feedback" hidden></div>
+            <button class="btn btn-primary btn-full" id="btn-quiz-next" hidden>다음 문제 →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: OFFICIAL RESOURCES & ROADMAP -->
+      <section class="view" id="view-library" aria-label="자료실 및 독학 로드맵">
+        <div class="segment-control">
+          <button class="segment-btn active" data-libtab="roadmap">🗺️ 독학 로드맵</button>
+          <button class="segment-btn" data-libtab="resources">📚 공식 무료 자료</button>
+        </div>
+
+        <div id="libtab-roadmap" class="subtab active">
+          <div id="roadmap-container"></div>
+        </div>
+
+        <div id="libtab-resources" class="subtab">
+          <div id="resources-container"></div>
+        </div>
+      </section>
+
+      <!-- TAB 5: REMINDERS & SETTINGS -->
+      <section class="view" id="view-settings" aria-label="알림 및 설정">
+        <div class="card">
+          <div class="card-header">
+            <h3>🔔 매일 학습 알림 설정</h3>
+            <span class="chip" id="notif-permission-badge">확인 중</span>
+          </div>
+          <p class="muted">설정한 시간에 매일 복습 알림을 띄웁니다. 기본값은 <strong>매일 오후 9:00</strong>입니다.</p>
+
+          <div class="form-row">
+            <label for="input-reminder-time">매일 알림 시간</label>
+            <input type="time" id="input-reminder-time" value="21:00" />
+          </div>
+
+          <div class="form-row">
+            <label for="input-daily-goal">일일 목표 카드 수</label>
+            <select id="input-daily-goal">
+              <option value="10">10장 (가볍게 10분)</option>
+              <option value="15" selected>15장 (추천 · 15분 집중)</option>
+              <option value="25">25장 (집중 대비 25분)</option>
+              <option value="40">40장 (단기 몰입)</option>
+            </select>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-primary" id="btn-enable-notif">🔔 브라우저 알림 허용</button>
+            <button class="btn btn-secondary" id="btn-test-notif">테스트 알림</button>
+          </div>
+        </div>
+
+        <div class="card highlight-card">
+          <div class="card-header">
+            <h3>📅 스마트폰 네이티브 매일 알림 (.ics)</h3>
+          </div>
+          <p class="muted">
+            모바일 브라우저(iOS Safari 등)는 앱이 닫혀 있을 때 로컬 푸시 알림이 제한될 수 있습니다.
+            아래 버튼으로 <strong>매일 반복 캘린더 알림(.ics)</strong>을 스마트폰에 등록하면 아이폰/안드로이드 기본 알림이 매일 설정 시간에 정확히 울립니다.
+          </p>
+          <button class="btn btn-primary btn-full" id="btn-download-ics">
+            📥 매일 반복 학습 알림 (.ics) 다운로드
+          </button>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>📱 스마트폰 홈 화면에 앱으로 설치하기</h3>
+          </div>
+          <ul class="guide-list">
+            <li><strong>안드로이드 (Chrome):</strong> 우측 상단 메뉴(⋮) → <em>홈 화면에 추가 / 앱 설치</em></li>
+            <li><strong>아이폰 (Safari):</strong> 하단 공유 버튼(□↑) → <em>홈 화면에 추가</em></li>
+            <li>설치 후에는 오프라인에서도 플래시카드·퀴즈·로드맵을 그대로 사용할 수 있습니다.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>⚙️ 학습 데이터 관리</h3>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-secondary" id="btn-export-progress">진도 백업 (JSON)</button>
+            <button class="btn btn-danger" id="btn-reset-progress">학습 기록 초기화</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Tab Bar -->
+    <nav class="bottom-nav" aria-label="메인 메뉴">
+      <button class="nav-item active" data-tab="home">
+        <span class="nav-icon">🏠</span>
+        <span class="nav-label">홈</span>
+      </button>
+      <button class="nav-item" data-tab="srs">
+        <span class="nav-icon">🧠</span>
+        <span class="nav-label">SRS 복습</span>
+      </button>
+      <button class="nav-item" data-tab="practice">
+        <span class="nav-icon">🎙️</span>
+        <span class="nav-label">실전 랩</span>
+      </button>
+      <button class="nav-item" data-tab="library">
+        <span class="nav-icon">📚</span>
+        <span class="nav-label">자료·로드맵</span>
+      </button>
+      <button class="nav-item" data-tab="settings">
+        <span class="nav-icon">🔔</span>
+        <span class="nav-label">알림·설정</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
