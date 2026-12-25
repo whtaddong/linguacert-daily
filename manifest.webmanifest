@@ -1,0 +1,19 @@
+{
+  "name": "LinguaCert Daily — 외국어 자격증 독학 앱",
+  "short_name": "LinguaCert",
+  "description": "OPIc IM2 · JLPT N5 · HSK 1~2급 간격 반복(SRS), 실전 스피킹/퀴즈, 매일 오후 9시 학습 알림을 지원하는 모바일 PWA",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f172a",
+  "theme_color": "#4f46e5",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
